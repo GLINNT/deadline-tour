@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deadline Tour: your semester as a concert poster</title>
+<meta name="description" content="Turn your Moodle or Canvas calendar into a tour poster of every deadline, with your worst week marked. Free, no sign-up, and your calendar stays on your device.">
+<link rel="canonical" href="https://glinnt.github.io/deadline-tour/">
+<meta property="og:title" content="Deadline Tour: your semester as a concert poster">
+<meta property="og:description" content="Every due date is a tour stop. Your worst week is marked. Free.">
+<meta property="og:image" content="https://glinnt.github.io/deadline-tour/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Your semester is a world tour</h1>
+    <p class="lead">Turn your due dates into a concert poster, with your worst week marked. It's free, and your calendar never leaves your device.</p>
+  </header>
+  <section class="result" aria-label="Your poster">
+    <canvas id="poster" width="1080" height="1920" role="img" aria-label="Sample tour poster"></canvas>
+    <div class="buttons">
+      <button id="save" type="button">Save poster</button>
+      <button id="share" type="button" hidden>Share</button>
+      <button id="sheet" type="button" class="plain" disabled>Get a checklist (.csv)</button>
+    </div>
+    <p class="small">The checklist opens in Google Sheets, Excel and Notion.</p>
+  </section>
+  <section class="make">
+    <label for="name">Who's on tour?</label>
+    <input id="name" maxlength="18" autocomplete="off" placeholder="Your name or your group chat">
+
+    <h2>Add your deadlines</h2>
+    <label class="file" for="file">Choose a calendar file (.ics)</label>
+    <input id="file" type="file" accept=".ics,text/calendar">
+    <details>
+      <summary>Where do I get that file?</summary>
+      <p><b>Moodle (eClass at York):</b> open Calendar, then <i>Import or export calendars</i>, then <i>Export calendar</i>. Pick all events and the longest time range, then press Export.</p>
+      <p><b>Canvas:</b> open Calendar, then <i>Calendar feed</i>, and download the file from that link.</p>
+      <p>Menus can look a little different at each school.</p>
+    </details>
+
+    <label for="list">Or type them, one on each line</label>
+    <textarea id="list" rows="6" spellcheck="false" placeholder="Jan 22 EECS 2030 Midterm&#10;Feb 1 HIST 1010 Essay"></textarea>
+    <p id="note" role="status"></p>
+
+    <fieldset id="looks"><legend>Colour</legend></fieldset>
+    <p class="up"><a href="#poster">See my poster</a></p>
+  </section>
+
+</main>
+<footer>
+  <p>Always check dates with your school. This only knows what's in your calendar.</p>
+  <p>Made by a student. More free tools: <a href="https://glinnt.github.io/">glinnt.github.io</a></p>
+</footer>
+<script src="tour.js"></script>
+<script src="poster.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
