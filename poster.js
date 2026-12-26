@@ -25,7 +25,11 @@
     var px = fit(name, W - PAD * 2, 330), y = PAD + px * 0.88;
     g.fillText(name, PAD, y);
     var sub = 'THE ' + season(plan.days) + ' DEADLINE TOUR', sp = fit(sub, W - PAD * 2, 110); y += sp * 1.12; g.fillText(sub, PAD, y);
-    var top = y + 62, foot = H - 150, step = Math.min(92, (foot - top - (plan.worst ? 70 : 0)) / days.length), size = Math.floor(step * 0.56), hell = days.filter(function (d) { return d.week === plan.worst; });
+    // The courses are the line-up. The address sits up here because story apps cover the bottom of the picture.
+    var acts = []; plan.days.forEach(function (d) { d.items.forEach(function (i) { if (i.course && acts.indexOf(i.course) < 0) acts.push(i.course); }); });
+    if (acts.length) { var feat = 'FEAT. ' + (acts.length > 1 ? acts.slice(0, -1).join(', ') + ' & ' : '') + acts[acts.length - 1], fp = Math.max(30, fit(feat.toUpperCase(), W - PAD * 2, 50)); font(fp); y += fp * 1.5; g.fillText(cut(feat.toUpperCase(), W - PAD * 2), PAD, y); }
+    font(34); y += 54; g.fillText('MAKE YOURS: GLINNT.GITHUB.IO/DEADLINE-TOUR', PAD, y);
+    var top = y + 44, foot = H - 150, step = Math.min(92, (foot - top - (plan.worst ? 70 : 0)) / days.length), size = Math.floor(step * 0.56), hell = days.filter(function (d) { return d.week === plan.worst; });
     y = top;
     days.forEach(function (d) {
       var hot = d.week === plan.worst;
@@ -43,7 +47,6 @@
     });
     var gone = plan.days.length - days.length, n = plan.total;
     g.fillStyle = c[1]; font(40); g.fillText(n + (n === 1 ? ' DEADLINE. ' : ' DEADLINES. ') + (gone ? gone + ' DATES NOT SHOWN.' : 'NO REFUNDS.'), PAD, H - 72);
-    g.textAlign = 'right'; font(28); g.fillText('GLINNT.GITHUB.IO/DEADLINE-TOUR', W - PAD, H - 74); g.textAlign = 'left';
   }
   root.Poster = { pick: pick, draw: draw, looks: Object.keys(LOOKS) };
 })(this);

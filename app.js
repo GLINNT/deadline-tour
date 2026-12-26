@@ -34,6 +34,11 @@
   });
   $('save').addEventListener('click', function () { png(function (f) { download(f, f.name); }); });
   $('sheet').addEventListener('click', function () { download(new Blob([Tour.csv(current)], { type: 'text/csv' }), 'deadlines.csv'); });
+  $('copy').addEventListener('click', function () {
+    var b = this, url = 'https://glinnt.github.io/deadline-tour/';
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { b.textContent = 'Link copied'; }, function () { b.textContent = url.slice(8); });
+    setTimeout(function () { b.textContent = 'Copy link for a story'; }, 4000);
+  });
   if (navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] })) {
     $('share').hidden = false;
     $('share').addEventListener('click', function () { png(function (f) { navigator.share({ files: [f] }).catch(function () {}); }); });
