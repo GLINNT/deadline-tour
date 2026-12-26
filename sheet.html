@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas or Moodle due dates to Google Sheets, Excel or Notion (free)</title>
+<meta name="description" content="Turn your Canvas or Moodle calendar file (.ics) into a clean list of due dates for Google Sheets, Excel or Notion. Free, no sign-up, and the file stays on your device.">
+<link rel="canonical" href="https://glinnt.github.io/deadline-tour/sheet.html">
+<meta property="og:title" content="Canvas or Moodle due dates to Google Sheets, Excel or Notion">
+<meta property="og:image" content="https://glinnt.github.io/deadline-tour/share.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+<main class="one">
+  <h1>Put your due dates in a spreadsheet</h1>
+  <p class="lead">Turn your Canvas or Moodle calendar into a list for Google Sheets, Excel or Notion. It's free, and the file never leaves your device.</p>
+  <label class="file" for="file">Choose your calendar file (.ics)</label>
+  <input id="file" type="file" accept=".ics,text/calendar">
+  <p id="note" role="status">No file yet.</p>
+  <div id="out" hidden>
+    <button id="save" type="button">Download the list (.csv)</button>
+    <div class="scroll" tabindex="0" role="region" aria-label="Your due dates"><table><thead><tr><th scope="col">Due</th><th scope="col">Course</th><th scope="col">Task</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p>Want it on your wall? <a href="./">Turn it into a concert poster</a>.</p>
+  </div>
+
+  <h2>Get the calendar file</h2>
+  <p><b>Canvas:</b> open Calendar, choose <i>Calendar feed</i>, and download the file from that link.</p>
+  <p><b>Moodle:</b> open Calendar, then <i>Import or export calendars</i>, then <i>Export calendar</i>. Pick all events and the longest time range, then press Export.</p>
+  <p>Menus can look a little different at each school. Any other calendar that saves an .ics file should work too.</p>
+
+  <h2>Open the list</h2>
+  <p><b>Google Sheets:</b> open a blank sheet, then File, Import, Upload.</p>
+  <p><b>Excel:</b> open the file.</p>
+  <p><b>Notion:</b> import it as a CSV. If Due comes in as text, change that column's type to Date.</p>
+
+  <h2>Good to know</h2>
+  <p>The list is a copy. If a professor moves a date, download a new one. Repeating events, like weekly classes, are left out, and so are the dates when a Moodle quiz opens.</p>
+</main>
+<footer>
+  <p>Always check dates with your school. This only knows what's in your calendar.</p>
+  <p>Made by a student. More free tools: <a href="https://glinnt.github.io/">glinnt.github.io</a></p>
+</footer>
+<script src="tour.js"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, items = [];
+  $('file').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    function show(msg) { $('note').textContent = msg; $('out').hidden = !items.length; }
+    items = [];
+    if (f.size > 5e6) return show('That file is too big to be a course calendar.');
+    f.text().then(function (t) {
+      var r = Tour.readIcs(t), body = $('rows'); items = r.items; body.textContent = '';
+      items.forEach(function (i) { var tr = body.insertRow(); [Tour.key(i.date), i.course, i.title].forEach(function (s) { tr.insertCell().textContent = s; }); });
+      show(items.length ? 'Found ' + items.length + (items.length === 1 ? ' due date.' : ' due dates.') : 'No due dates found in ' + f.name + '. Your profs may not have posted them yet.');
+    }, function () { show('That file couldn’t be opened.'); });
+  });
+  $('save').addEventListener('click', function () {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Tour.csv(items)], { type: 'text/csv' })); a.download = 'due-dates.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  });
+})();
+</script>
+</body>
+</html>

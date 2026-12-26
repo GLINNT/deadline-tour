@@ -30,3 +30,10 @@ canvas{width:100%;height:auto;display:block}
 .small{font-size:16px;margin:0}
 footer{background:#111;color:#fff;padding:28px 24px;text-align:center}footer p{margin:4px 0}footer a{color:#ffd21f}
 @media(max-width:880px){main{grid-template:none;grid-template-columns:minmax(0,1fr);gap:28px;padding:32px 20px 48px}header,.make,.result{grid-area:auto}.result{position:static}.lead{margin:0}.up{display:block}}
+main.one{display:block;max-width:760px}
+.one p{max-width:36em}
+.scroll{max-height:420px;overflow:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;text-align:left}
+th{position:sticky;top:0;background:#111;color:#fff}th,td{padding:9px 12px;vertical-align:top}td:first-child{white-space:nowrap}
+tbody tr:nth-child(even){background:#f2f2f2}
+main.one .lead{margin-bottom:24px}
