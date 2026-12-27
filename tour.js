@@ -4,9 +4,9 @@
   'use strict';
   var MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   var DAY = 86400000;
-  function day(y, m, d) { // a plain date, checked (no Feb 30)
+  function day(y, m, d, any) { // a plain date, checked (no Feb 30) unless any is set
     var t = new Date(y, m, d);
-    return t.getFullYear() === y && t.getMonth() === m && t.getDate() === d ? t : null;
+    return any || (t.getFullYear() === y && t.getMonth() === m && t.getDate() === d) ? t : null;
   }
   function key(t) { return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
   function unescape(s) { return s.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').replace(/\s+/g, ' ').trim(); }
@@ -16,6 +16,13 @@
     if (!m) return null;
     if (m[7]) { var u = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5])); return day(u.getFullYear(), u.getMonth(), u.getDate()); }
     return day(+m[1], m[2] - 1, +m[3]);
+  }
+  // Due at exactly 12:00 AM means it has to be done the night before.
+  function atMidnight(value) {
+    var m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(?:\d\d)?(Z)?$/.exec(value.trim());
+    if (!m) return false;
+    var u = m[6] ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5])) : null;
+    return u ? !u.getHours() && !u.getMinutes() : !+m[4] && !+m[5];
   }
   function readIcs(text) {
     var out = [], ev = null, skipped = 0, inner = 0;
@@ -28,6 +35,7 @@
         // Classes that repeat are not deadlines. Moodle also lists when a quiz opens.
         if (!ev.when || !title || ev.RRULE || /\b(opens|open for submissions|should be graded|is due to be graded)$/i.test(title)) skipped++;
         else {
+          if (ev.midnight && (/\s(is due|closes)$/i.test(title) || /\[[^\]]+\]$/.test(title))) ev.when = day(ev.when.getFullYear(), ev.when.getMonth(), ev.when.getDate() - 1, true);
           if ((m = /^(.*\S)\s*\[([^\]]+)\]$/.exec(title))) { title = m[1]; c = m[2]; } // Canvas
           else if (ev.CATEGORIES) c = unescape(ev.CATEGORIES);                          // Moodle
           title = title.replace(/\s+(is due|closes)$/i, '');
@@ -39,7 +47,7 @@
       if (inner > 0) return;
       var i = l.search(/[:;]/); if (i < 0) return;
       var name = l.slice(0, i).toUpperCase(), v = l.slice(l[i] === ':' ? i + 1 : l.replace(/"[^"]*"/g, function (q) { return q.replace(/:/g, '_'); }).indexOf(':') + 1);
-      if (name === 'DTSTART') ev.when = icsDate(l, v);
+      if (name === 'DTSTART') { ev.when = icsDate(l, v); ev.midnight = atMidnight(v); }
       else if (name === 'SUMMARY' || name === 'CATEGORIES' || name === 'RRULE') ev[name] = v;
     });
     return { items: sort(out), skipped: skipped };
