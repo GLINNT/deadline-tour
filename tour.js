@@ -52,8 +52,8 @@
     });
     return { items: sort(out), skipped: skipped };
   }
-  function shortCourse(c) {
-    var m = /\b([A-Za-z]{2,5})[\s_-]?(\d{3,4}[A-Za-z]?)\b/.exec(c.replace(/_/g, ' '));
+  function shortCourse(c) { // also reads York's own names, like 2026_LE_EECS_F_2030_3__3_A_EN_A_LECT_01
+    var m = /\b(?!(?:fall|winter|summer|spring|year|term|sec|sect|lect|sem)\b)([A-Za-z]{2,5})[\s-]?(?:[A-Za-z]\s)?(\d{3,4}[A-Za-z]?)\b/i.exec(c.replace(/_/g, ' '));
     return m ? (m[1] + ' ' + m[2]).toUpperCase() : c.slice(0, 18);
   }
   function guessYear(m, d, now) { // the year that puts it nearest ahead, allowing two months back
@@ -62,16 +62,36 @@
     if (t && t > +now + 305 * DAY) return day(now.getFullYear() - 1, m, d);
     return t || day(now.getFullYear() + 1, m, d);
   }
+  var WEEKDAY = '(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?\\b\\.?', TIME = '(?:at\\s+|by\\s+|@\\s*)?\\d{1,2}(?::\\d\\d)?\\s*[ap]\\.?m\\b\\.?';
+  function re(s, f) { return new RegExp(s, f || 'i'); }
+  function tidy(s) { return s.replace(/^[\s:;,.|\-–—]+|[\s:;,|\-–—]+$/g, ''); }
+  function trim(s, empty) { // drop the weekday and the time next to a date, unless nothing would be left
+    var t = tidy(tidy(s).replace(re('^\\(?' + WEEKDAY + '\\)?(?=\\W|$)'), '')); t = tidy(t.replace(re('^' + TIME), ''));
+    return t || empty ? t : tidy(s);
+  }
+  // Outlines often put the date last: "Midterm: Feb 10" or "Essay due Friday, Mar 5 (20%)".
+  function dateInside(l, now) {
+    var found = [], m, r = /\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?!:)(?:,?\s+(20\d\d)\b)?/g;
+    while ((m = r.exec(l))) if (month(m[1]) >= 0) found.push([m, month(m[1]), +m[2], m[3]]); else r.lastIndex = m.index + m[1].length;
+    r = /\b(20\d\d)-(\d\d?)-(\d\d?)\b/g;
+    while ((m = r.exec(l))) found.push([m, m[2] - 1, +m[3], m[1]]);
+    if (!found.length && (m = /\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?(?:,?\s+(20\d\d))?$/.exec(l)) && month(m[2]) >= 0) found.push([m, month(m[2]), +m[1], m[3]]);
+    if (found.length !== 1) return null; // two dates on one line: ask instead of guessing
+    var f = found[0], t = f[3] ? day(+f[3], f[1], f[2]) : guessYear(f[1], f[2], now);
+    var before = tidy(tidy(l.slice(0, f[0].index)).replace(re('\\(?' + WEEKDAY + '$'), '')).replace(/\s*\b(?:is\s+)?(?:due(?:\s+date)?|on|by)(?:\s+(?:on|by))?$/i, '');
+    return t ? { t: t, rest: (tidy(before.replace(/\($/, '')) + ' ' + trim(l.slice(f[0].index + f[0][0].length).replace(/^\)/, ''), true)).trim() } : null;
+  }
   function readList(text, now) {
     now = now || new Date();
     var items = [], bad = [];
     text.split('\n').forEach(function (raw) {
-      var l = raw.trim().replace(/^[-*•]\s*/, ''), m, t = null, rest = '';
+      var l = raw.replace(/\s+/g, ' ').trim().replace(/^[-*•]\s*/, '').replace(re('^' + WEEKDAY + ',?\\s+(?=[A-Za-z]{3,9}\\.?\\s+\\d|\\d)'), ''), m, t = null, rest = '';
       if (!l) return;
       if ((m = /^(\d{4})-(\d\d?)-(\d\d?)\b(.*)$/.exec(l))) { t = day(+m[1], m[2] - 1, +m[3]); rest = m[4]; }
       else if ((m = /^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s+(20\d\d)\b)?(.*)$/.exec(l)) && month(m[1]) >= 0) { t = m[3] ? day(+m[3], month(m[1]), +m[2]) : guessYear(month(m[1]), +m[2], now); rest = m[4]; }
       else if ((m = /^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?(?:,?\s+(20\d\d)\b)?(?=\W|$)(.*)$/.exec(l)) && month(m[2]) >= 0) { t = m[3] ? day(+m[3], month(m[2]), +m[1]) : guessYear(month(m[2]), +m[1], now); rest = m[4]; }
-      rest = rest.replace(/^[\s:,\-–]+/, '').trim();
+      rest = trim(rest.replace(/^[-–]\d{1,2}\b(?![\/:.%])(?=\s+[A-Za-z(])/, '')); // "Feb 13-19 Reading week" starts on the 13th
+      if (!t && (m = dateInside(l, now))) { t = m.t; rest = m.rest; }
       if (!t || !rest) { bad.push(raw.trim()); return; }
       m = /^([A-Za-z]{2,5})[\s_-]?(\d{3,4}[A-Za-z]?)\b[\s:,\-–]*(.+)$/.exec(rest);
       items.push(m ? { date: t, course: (m[1] + ' ' + m[2]).toUpperCase(), title: m[3] } : { date: t, course: '', title: rest });

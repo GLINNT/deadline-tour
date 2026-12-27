@@ -17,3 +17,10 @@ a.ok(T.csv([{date:now,course:'A',title:'=1+1 "x"'}]).includes(`"'=1+1 ""x"""`));
 a.equal(T.readIcs('junk').items.length,0);console.log('all good');
 global.Tour=T;global.window=global;require('vm').runInThisContext(require('fs').readFileSync(__dirname+'/poster.js','utf8').replace('})(this)','})(globalThis)'));
 let l=[];for(let i=0;i<40;i++)l.push(T.key(new Date(2027,0,5+i*2))+' Quiz '+i);l.push('2027-04-20 Final exam');let s=Poster.pick(T.plan(T.readList(l.join('\n'),now).items));a.equal(s.length,17);a.equal(T.key(s[16].date),'2027-04-20');console.log('exams are kept');
+const at=new Date(2027,0,12),L=s=>{const r=T.readList(s,at);return r.items.length?[k(r.items[0].date),r.items[0].course,r.items[0].title].join('|'):'BAD'};
+for(const [s,want] of [['Midterm: Feb 10','2027-02-10||Midterm'],['Mon, Jan 25 Quiz','2027-01-25||Quiz'],['Jan 25 (Mon) Quiz 3','2027-01-25||Quiz 3'],['EECS 2030 Midterm - Feb 10, 2027','2027-02-10|EECS 2030|Midterm'],
+['Essay due Mar 3 (20%)','2027-03-03||Essay (20%)'],['Assignment 1 (5%) due Friday, January 29 at 11:59 PM','2027-01-29||Assignment 1 (5%)'],['Lab 1\tJan 22','2027-01-22||Lab 1'],['Jan 22, 11:59pm Lab','2027-01-22||Lab'],
+['Feb 13-19 Reading week','2027-02-13||Reading week'],['Jan 25 - 3 page report','2027-01-25||3 page report'],['Jan 25 5-page essay','2027-01-25||5-page essay'],['Lab 2 March 4','2027-03-04||Lab 2'],['Essay (Feb 10)','2027-02-10||Essay'],['Essay 5 March','2027-03-05||Essay'],
+['Quiz 1 Feb 5, Quiz 2 Mar 5','BAD'],['Feb 10','BAD'],['01/25 Quiz','BAD'],['Chapter 3 march madness','BAD'],['Test Feb 30','BAD']])a.equal(L(s),want,s);
+for(const [c,want] of [['2026_LE_EECS_F_2030_3__3_A_EN_A_LECT_01','EECS 2030'],['2026_AP_ADMS_W_1000__3_M_EN_A_LECT_01','ADMS 1000'],['2026_HH_PSYC_Y_1010__6_A_EN_A_LECT_01','PSYC 1010'],['LE/EECS 2030 A','EECS 2030'],['Fall 2026 - EECS2030','EECS 2030'],['CS101 Winter 2027','CS 101'],['Biology lab','Biology lab']])
+  a.equal(T.readIcs(E('x is due','DTSTART:20270122T100000').toSpliced(1,0,'CATEGORIES:'+c).join('\n')).items[0].course,want,c);console.log('outline lines and York course names');

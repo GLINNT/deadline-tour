@@ -6,7 +6,7 @@
   function update() {
     var typed = Tour.readList($('list').value), items = fromFile.concat(typed.items).sort(function (a, b) { return a.date - b.date; }), real = items.length > 0, msg = [];
     if (fileNote) msg.push(fileNote);
-    if (typed.bad.length) msg.push('Couldn’t read: “' + typed.bad[0] + '”' + (typed.bad.length > 1 ? ' and ' + (typed.bad.length - 1) + ' more' : '') + '. Start each line with a date, like Jan 22, then what’s due.');
+    if (typed.bad.length) msg.push('Couldn’t read: “' + typed.bad[0] + '”' + (typed.bad.length > 1 ? ' and ' + (typed.bad.length - 1) + ' more' : '') + '. Each line needs one date, like Jan 22, and what’s due.');
     if (!real) msg.push('Showing a sample until you add yours.');
     $('note').textContent = msg.join(' ');
     current = items; $('sheet').disabled = !real;
