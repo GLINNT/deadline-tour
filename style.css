@@ -9,7 +9,7 @@ label,legend{font-weight:600;display:block;margin:0 0 6px}
 #list{margin-bottom:0}
 input:not([type]),#name,textarea{width:100%;font:inherit;padding:12px 14px;border:2px solid #111;border-radius:0;background:#fff;color:#111}
 textarea{resize:vertical}
-#file{position:absolute;opacity:0;width:1px;height:1px}
+#file{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
 .file,button{display:inline-block;font:inherit;font-weight:700;background:#e0301e;background:#c7240f;color:#fff;border:0;padding:14px 22px;cursor:pointer;margin:0}
 .file:hover,button:hover{background:#111}
 button.plain{background:#ececec;color:#111}button.plain:hover{background:#d9d9d9}
